@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="legion-powerctl sets AMD Ryzen CPU power and thermal limits on Lenovo Legion laptops, from plain profile files, once or at every boot.">
+<title>legion-powerctl</title>
+<style>
+:root {
+  --bg: #fbfbfa;
+  --fg: #1b1d1f;
+  --muted: #4a4f55;
+  --line: #d6d8da;
+  --panel: #f0f1f2;
+  --accent: #00665e;
+  --warn-bg: #fff4e0;
+  --warn-line: #a35c00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --fg: #e8eaec;
+    --muted: #b4b9bf;
+    --line: #3a3e44;
+    --panel: #1f2226;
+    --accent: #5cd6c8;
+    --warn-bg: #2b2112;
+    --warn-line: #f0a640;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "DejaVu Sans", sans-serif;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+p, ul, ol { margin: 0 0 1rem; }
+li { margin-bottom: 0.35rem; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lead { font-size: 1.125rem; color: var(--muted); }
+.version { display: inline-block; margin-top: 0.25rem; padding: 0.1rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.9rem; color: var(--muted); }
+code, pre { font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 0.9rem; }
+code { background: var(--panel); padding: 0.05rem 0.3rem; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.download { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; }
+.download p:last-child { margin-bottom: 0; }
+.button { display: inline-block; margin: 0.25rem 0 0.75rem; padding: 0.55rem 1rem; border-radius: 6px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.button:hover { text-decoration: underline; }
+.checksum code { display: block; margin-top: 0.25rem; padding: 0.4rem 0.5rem; }
+.warning { background: var(--warn-bg); border-left: 4px solid var(--warn-line); border-radius: 4px; padding: 0.9rem 1rem; }
+.warning p:last-child { margin-bottom: 0; }
+footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 30rem) {
+  main { padding-top: 1.5rem; }
+  h1 { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>legion-powerctl</h1>
+  <p class="lead">Set AMD Ryzen CPU power and thermal limits on Lenovo Legion laptops, from plain profile files, once or at every boot.</p>
+  <p class="version">Version 0.4.0, released 2026-12-08</p>
+</header>
+
+<section aria-labelledby="controls">
+  <h2 id="controls">What it controls</h2>
+  <ul>
+    <li>The STAPM sustained package-power limit, the slow and fast PPT limits and the Tctl temperature ceiling, through RyzenAdj.</li>
+    <li>Optionally the <code>powerprofilesctl</code> policy, the CPUFreq range, CPU boost, the AMD P-State EPP preference and the AMD X3D cache or frequency preference.</li>
+    <li>Optionally an NVIDIA GPU power limit and graphics clock cap, set only through <code>nvidia-smi</code> and only within the range the driver reports.</li>
+    <li>Optionally the battery conservation mode, written only through the battery driver's own attribute.</li>
+    <li>Boot persistence through a single systemd one-shot unit, with no daemon and no timer.</li>
+  </ul>
+  <p>It comes with a command-line tool, an optional Qt control panel and a measurement harness, <code>legion-powerbench</code>. It does not undervolt, overclock, flash a VBIOS or write Lenovo EC fan tables.</p>
+</section>
+
+<section aria-labelledby="hardware">
+  <h2 id="hardware">Supported hardware</h2>
+  <p>Developed on one Lenovo Legion Pro 7 16ARX10 with a Ryzen 9 9955HX3D and an RTX 5080. Other models are unverified. It needs Arch Linux or CachyOS with systemd, and RyzenAdj 0.19.0 or newer. A Fedora RPM spec exists but is unpublished and untested on hardware.</p>
+  <p>Reports from other AMD Legion models are welcome through the <a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/issues/new?template=compatibility-report.yml">compatibility report form</a>.</p>
+</section>
+
+<section aria-labelledby="download">
+  <h2 id="download">Download</h2>
+  <div class="download">
+    <p><a class="button" href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/releases/download/v0.4.0/legion-powerctl-0.4.0.tar.gz">Download legion-powerctl-0.4.0.tar.gz</a></p>
+    <p>Release notes and assets: <a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/releases/tag/v0.4.0">legion-powerctl 0.4.0 on GitHub</a></p>
+    <p class="checksum">SHA256 of legion-powerctl-0.4.0.tar.gz:
+      <code id="sha256">filled in at release</code></p>
+  </div>
+</section>
+
+<section aria-labelledby="install">
+  <h2 id="install">Install</h2>
+  <p>Run the installer as your normal user, not through <code>sudo</code>. On Arch and CachyOS it builds a pacman package, so every file is package-owned. <code>--no-enable</code> leaves boot persistence off until you have tested a profile.</p>
+<pre><code>curl -fLO https://github.com/alex-macra/ryzen-legion-powerctl-v2/releases/download/v0.4.0/legion-powerctl-0.4.0.tar.gz
+sha256sum legion-powerctl-0.4.0.tar.gz   # compare with the value above
+tar -xzf legion-powerctl-0.4.0.tar.gz
+cd legion-powerctl-0.4.0
+./install.sh --install-ryzenadj --no-enable</code></pre>
+  <p>Then check compatibility and preview a profile before writing anything:</p>
+<pre><code>legion-powerctl doctor
+sudo legion-powerctl apply balanced-plus --dry-run</code></pre>
+  <p>Apply a profile once, test it, and only then turn on boot persistence:</p>
+<pre><code>sudo legion-powerctl apply balanced-plus
+sudo legion-powerctl enable</code></pre>
+  <p>Manual builds, other distributions, updating and uninstalling are in <a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/blob/v0.4.0/docs/INSTALL.md">docs/INSTALL.md</a>.</p>
+</section>
+
+<section aria-labelledby="safety">
+  <h2 id="safety">Before you start</h2>
+  <div class="warning">
+    <p>RyzenAdj writes low-level CPU power-management values. Support varies by CPU family, firmware, kernel and laptop model, and on an unsupported CPU a write can hang or lock the machine. Start conservatively, preview with <code>--dry-run</code> and test stability before enabling boot persistence.</p>
+    <p>Read <a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/blob/v0.4.0/docs/TROUBLESHOOTING.md">docs/TROUBLESHOOTING.md</a> first. If a profile makes the machine unstable at boot, add <code>systemd.mask=legion-powerctl.service</code> to the kernel command line for one boot, then run <code>sudo systemctl disable --now legion-powerctl.service</code>.</p>
+  </div>
+</section>
+
+<section aria-labelledby="more">
+  <h2 id="more">More</h2>
+  <ul>
+    <li><a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/blob/v0.4.0/README.md">README</a></li>
+    <li><a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/blob/v0.4.0/CHANGELOG.md">Changelog</a></li>
+    <li><a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2/blob/v0.4.0/LICENSE">MIT license</a></li>
+    <li><a href="https://github.com/alex-macra/ryzen-legion-powerctl-v2">Source code on GitHub</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Legion is a trademark of Lenovo, used here descriptively. This project is not affiliated with, endorsed by or supported by Lenovo, AMD or the RyzenAdj project.</p>
+</footer>
+</main>
+</body>
+</html>

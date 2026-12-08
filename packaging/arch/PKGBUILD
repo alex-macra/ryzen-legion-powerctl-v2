@@ -1,0 +1,46 @@
+# Maintainer: Alex Macra <mail at alexmacra dot com>
+#
+# Local build: run ./install.sh from the repository root, or place the
+# 'make dist' tarball next to this PKGBUILD and run makepkg -si here.
+# The ryzenadj dependency is an AUR package makepkg cannot resolve by
+# itself - install it first (paru -S ryzenadj).
+# sha256sums=('SKIP') is only for that local, unreleased tarball. It MUST change
+# before any AUR submission: switch source= to the 'make dist' tarball the maintainer
+# uploads as a release asset at v${pkgver} (commented below) and generate real
+# checksums with updpkgsums. packaging/README.md has the whole checklist.
+pkgname=legion-powerctl
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='Configurable Ryzen CPU power and thermal limits for Lenovo Legion laptops'
+arch=('any')
+url='https://github.com/alex-macra/ryzen-legion-powerctl-v2'
+license=('MIT')
+# python and hicolor-icon-theme cover the GUI module files and icons the
+# package ships; the heavyweight Qt runtime (pyside6) stays optional.
+depends=('bash' 'systemd' 'util-linux' 'ryzenadj>=0.19.0' 'python' 'hicolor-icon-theme')
+optdepends=('power-profiles-daemon: apply Linux power profiles through powerprofilesctl'
+            'ryzen_smu-dkms-git: kernel SMU backend when /dev/mem is blocked, if the driver and PM table support this CPU'
+            'pyside6: graphical control panel (legion-powerctl-gui)'
+            'polkit: authentication for privileged GUI and widget actions'
+            'nvidia-utils: NVIDIA GPU limits through nvidia-smi')
+backup=('etc/legion-powerctl/config.conf'
+        'etc/legion-powerctl/profiles.d/balanced.conf'
+        'etc/legion-powerctl/profiles.d/balanced-plus.conf'
+        'etc/legion-powerctl/profiles.d/quiet.conf'
+        'etc/legion-powerctl/profiles.d/performance-capped.conf')
+install=legion-powerctl.install
+source=("${pkgname}-${pkgver}.tar.gz")
+# Not GitHub's tag archive: it unpacks to ryzen-legion-powerctl-v2-<ver>/, while
+# package() builds in ${pkgname}-${pkgver}/, the prefix 'make dist' writes.
+#source=("${url}/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    make -C "${srcdir}/${pkgname}-${pkgver}" \
+        DESTDIR="$pkgdir" \
+        PREFIX=/usr \
+        SYSCONFDIR=/etc \
+        install
+    install -Dm0644 "${srcdir}/${pkgname}-${pkgver}/LICENSE" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
