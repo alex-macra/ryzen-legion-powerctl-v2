@@ -148,13 +148,25 @@ The page is `site/index.html`, one static file with inline CSS and no scripts.
 2. Check the release link and the tarball link on the page open the release and download
    the asset.
 3. Open the file in a browser, in light and dark mode, and on a narrow window.
-4. Deploy `site/` as a static site:
-   ```text
-   DEPLOY COMMAND: to be filled in by the maintainer (Hostinger static site, site/ only)
+4. Stage the filled-in page in its own directory, for example
+   `~/Dev/artifacts/powerctl-site-YYYY-MM-DD/index.html`. The Hostinger deploy refuses a
+   path inside a hidden or system directory.
+5. Deploy it to `powerctl.macra.ro`. The subdomain belongs to the `macra.ro` site and
+   serves `public_html/powerctl`; nothing else in `public_html` is touched. Either:
+   - the Hostinger API `hosting_deploy` operation with `domain` `powerctl.macra.ro`,
+     `type` `static` and `path` set to the staging directory; or
+   - hPanel, File Manager: upload `index.html` into `public_html/powerctl` of `macra.ro`,
+     replacing the old file.
+6. Check the live page and its neighbours:
+   ```bash
+   curl -fsS https://powerctl.macra.ro/ | grep -o 'id="sha256">[0-9a-f]*'
+   curl -s -o /dev/null -w '%{http_code}\n' https://macra.ro/
    ```
-5. Load the live page and compare the checksum on it with `dist/SHA256SUMS`.
-6. Commit the checksum on `main` through a pull request, so the repository matches the
-   deployed page.
+   The checksum must equal the first field of `dist/SHA256SUMS`, and `macra.ro` must
+   answer as it did before the deploy.
+7. Leave the placeholder in the repository. The tarball contains `site/index.html`, so the
+   committed page cannot carry the checksum of the tarball it ships in; only the deployed
+   copy has it.
 
 ## 8. AUR
 
@@ -238,8 +250,8 @@ Prefer a fix release over removing one: people may already have the tarball.
 - Tags are not signed, and the tarball has no signature, only `SHA256SUMS`.
 - The AUR package and the COPR project are not published. Every step in sections 8 and 9
   is manual.
-- The checksum on the download page is filled in by hand, and the page has no CI deploy.
-  Test 86 checks only that the page names the current version.
+- The checksum on the download page is filled in by hand on the deployed copy, and the
+  page has no CI deploy. Test 86 checks only that the page names the current version.
 - There is no hardware in CI. The tests run the real CLI against a fake root; nothing in
   CI touches RyzenAdj, an SMU, an NVIDIA driver or a battery.
 - [FIELD-TEST.md](FIELD-TEST.md) has not been run on the Legion, so
